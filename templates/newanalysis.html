@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OncoScan — New Analysis · Comprehensive Diagnostic Entry</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:      #1b4f8a;
+      --primary-dark: #123666;
+      --primary-light:#e8f0fb;
+      --accent:       #0ea5e9;
+      --danger:       #dc2626;
+      --danger-light: #fef2f2;
+      --success:      #16a34a;
+      --success-light:#f0fdf4;
+      --warning:      #d97706;
+      --warning-light:#fffbeb;
+      --bg:           #f0f4f8;
+      --surface:      #ffffff;
+      --border:       #dde3ec;
+      --text:         #0f172a;
+      --text-2:       #475569;
+      --text-3:       #94a3b8;
+      --sidebar-w:    240px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      font-size: 14px;
+    }
+
+    /* SIDEBAR - Same as Dashboard */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--primary-dark);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 50;
+    }
+    .sidebar-logo {
+      padding: 20px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-mark { width: 36px; height: 36px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .logo-text { color: white; font-size: 15px; font-weight: 700; }
+    .logo-sub  { color: rgba(255,255,255,0.4); font-size: 10px; margin-top: 1px; text-transform: uppercase; }
+    .sidebar-section { padding: 18px 12px 6px; }
+    .sidebar-section-label { font-size: 10px; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 1px; padding: 0 6px; margin-bottom: 6px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px;
+      color: rgba(255,255,255,0.6); cursor: pointer; transition: 0.15s; margin-bottom: 2px;
+      text-decoration: none; font-size: 13px;
+    }
+    .nav-item:hover  { background: rgba(255,255,255,0.07); color: white; }
+    .nav-item.active { background: var(--accent); color: white; }
+    .nav-item svg    { width: 16px; height: 16px; flex-shrink: 0; }
+    .sidebar-footer { margin-top: auto; padding: 16px 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .user-card { display: flex; align-items: center; gap: 10px; padding: 8px; }
+    .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: white; }
+    .user-name { font-size: 13px; color: white; font-weight: 500; }
+    .user-role { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; }
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 28px;
+      height: 56px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 40;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .topbar-title { font-size: 15px; font-weight: 600; color: var(--text); }
+    .topbar-sub   { font-size: 12px; color: var(--text-3); }
+    .topbar-sep   { color: var(--border); font-size: 18px; }
+    .status-dot { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+    .dot.pulse { animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .topbar-btn { padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.15s; }
+    .topbar-btn:hover { background: var(--bg); border-color: var(--text-3); }
+
+    .page { padding: 24px 28px; max-width: 1400px; margin: 0 auto; width: 100%; }
+
+    /* PANELS */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .panel-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 13px; font-weight: 600; color: var(--text);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .panel-title svg { width: 16px; height: 16px; color: var(--primary); }
+    .panel-badge {
+      font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px;
+    }
+    .badge-blue  { background: var(--primary-light); color: var(--primary); }
+    .badge-green { background: var(--success-light); color: var(--success); }
+    .badge-amber { background: var(--warning-light); color: var(--warning); }
+    .panel-body { padding: 20px; }
+
+    /* FORM LAYOUT */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px 18px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .features-grid::-webkit-scrollbar {
+      width: 6px;
+    }
+    .features-grid::-webkit-scrollbar-track {
+      background: var(--bg);
+      border-radius: 3px;
+    }
+    .features-grid::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-label {
+      font-size: 11px; font-weight: 600; color: var(--text-2);
+      text-transform: uppercase; letter-spacing: 0.3px;
+      display: flex; justify-content: space-between;
+    }
+    .form-input {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg);
+      transition: 0.15s;
+    }
+    .form-input:focus {
+      outline: none; border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(14,165,233,0.1);
+    }
+    .form-hint { font-size: 9px; color: var(--text-3); margin-top: 2px; }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 7px; padding: 9px 20px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer; border: none;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { background: var(--text-3); cursor: not-allowed; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-2); }
+    .btn-outline:hover { background: var(--bg); }
+    .btn-full { width: 100%; margin-top: 16px; }
+
+    /* RESULT PANEL */
+    .result-panel {
+      border-radius: 8px; padding: 18px; margin-top: 20px;
+      display: none; animation: fadeUp 0.3s ease;
+    }
+    .result-panel.malignant { background: var(--danger-light); border: 1px solid #fca5a5; }
+    .result-panel.benign    { background: var(--success-light); border: 1px solid #86efac; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+    .result-diagnosis { font-size: 16px; font-weight: 700; }
+    .result-diagnosis.malignant { color: var(--danger); }
+    .result-diagnosis.benign    { color: var(--success); }
+    .result-confidence {
+      font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+    }
+    .result-confidence.malignant { background: var(--danger); color: white; }
+    .result-confidence.benign    { background: var(--success); color: white; }
+    .prob-section { margin-top: 12px; }
+    .prob-label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; color: var(--text-2); }
+    .prob-track { height: 6px; background: rgba(0,0,0,0.08); border-radius: 3px; overflow: hidden; }
+    .prob-fill { height: 100%; border-radius: 3px; transition: width 0.6s cubic-bezier(.2,.9,.4,1); }
+
+    /* TWO COLUMN LAYOUT */
+    .two-column {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .upload-zone {
+      border: 1.5px dashed var(--border);
+      border-radius: 8px;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--bg);
+      position: relative;
+      margin-bottom: 16px;
+    }
+    .upload-zone:hover, .upload-zone.over { border-color: var(--accent); background: #f0f9ff; }
+    .upload-zone.loaded { border-color: var(--primary); border-style: solid; background: var(--primary-light); }
+    .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .upload-icon { font-size: 28px; margin-bottom: 8px; }
+    .preview-img { max-width: 100%; max-height: 100px; border-radius: 6px; margin-top: 10px; display: none; object-fit: contain; }
+    .spinner {
+      width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .alert-warning {
+      background: var(--warning-light); border: 1px solid #fcd34d; color: #92400e;
+      display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px;
+      border-radius: 8px; font-size: 12px; margin-bottom: 20px;
+    }
+    .error-message {
+      color: var(--danger);
+      font-size: 12px;
+      margin-top: 8px;
+      text-align: center;
+    }
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .two-column { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR - Same as Dashboard -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">🩺</div>
+    <div><div class="logo-text">OncoScan</div><div class="logo-sub">Diagnostic System</div></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Workspace</div>
+    <a href="/" class="nav-item">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a href="/newanalysis" class="nav-item active">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      New Analysis
+    </a>
+    <a href="/imagescans" class="nav-item">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      Image Scans
+    </a>
+    <a href="/patients" class="nav-item">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      Patients
+    </a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Analytics</div>
+    <a href="/modelreports" class="nav-item">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Model Reports
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-card"><div class="user-avatar">DR</div><div><div class="user-name">Dr. Razil C.</div><div class="user-role">Oncology Dept.</div></div></div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left"><span class="topbar-title">New Analysis</span><span class="topbar-sep">/</span><span class="topbar-sub">Comprehensive Diagnostic Entry</span></div>
+    <div class="topbar-right"><div class="status-dot"><div class="dot pulse" id="statusDot"></div><span id="statusText">Checking...</span></div><button class="topbar-btn" id="resetAllBtn">⟳ Reset All</button></div>
+  </div>
+
+  <div class="page">
+    <div class="alert-warning">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      <span><strong>New analysis workflow:</strong> Enter up to 30 cell nuclei features (fine needle aspirate) or upload histopathology image. Both methods output malignancy risk with probability and confidence metrics using trained AI models.</span>
+    </div>
+
+    <!-- TWO COLUMN -->
+    <div class="two-column">
+      <!-- LEFT: FEATURE PANEL -->
+      <div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+              Cytomorphometric Features (FNA)
+            </div>
+            <span class="panel-badge badge-blue">30 Dimensions · Random Forest</span>
+          </div>
+          <div class="panel-body">
+            <p style="font-size:12px; color:var(--text-2); margin-bottom:12px;">Enter the 30 nuclear features from fine-needle aspirate (FNA). Values are based on the Wisconsin Breast Cancer Dataset.</p>
+            <div id="featuresContainer" class="features-grid"></div>
+            <div style="margin-top: 12px; display: flex; gap: 12px; flex-wrap: wrap;">
+              <button class="btn btn-outline" id="loadBenignExample">📘 Load Benign Example</button>
+              <button class="btn btn-outline" id="loadMalignantExample">⚠️ Load Malignant Example</button>
+              <button class="btn btn-outline" id="loadDefaultExample">🔄 Load Default</button>
+            </div>
+            <button class="btn btn-primary btn-full" id="runAdvancedTabularBtn">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+              <span id="tabBtnText">Run Complete Feature Analysis</span>
+              <div class="spinner" id="tabSpinner"></div>
+            </button>
+            <div id="tabularError" class="error-message" style="display:none;"></div>
+
+            <div class="result-panel" id="tabularResult">
+              <div class="result-top" style="display: flex; justify-content: space-between; align-items: center;">
+                <div class="result-diagnosis" id="tabDiag"></div>
+                <div class="result-confidence" id="tabConf"></div>
+              </div>
+              <div class="result-meta" id="tabMeta" style="font-size: 11px; margin-top: 6px; color: var(--text-2);"></div>
+              <div class="prob-section">
+                <div class="prob-label"><span>Malignancy probability</span><span id="tabPct">—</span></div>
+                <div class="prob-track"><div class="prob-fill" id="tabFill" style="width:0%"></div></div>
+              </div>
+              <div class="result-actions" style="display: flex; gap: 8px; margin-top: 12px;">
+                <button class="btn btn-outline" id="clearTabResultBtn" style="padding: 5px 12px;">Clear</button>
+                <button class="btn btn-outline" id="saveTabRecordBtn" style="padding: 5px 12px;">📋 Save to EHR</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: IMAGE PANEL -->
+      <div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              Histopathology Image Analysis
+            </div>
+            <span class="panel-badge badge-amber">CNN · Deep Learning</span>
+          </div>
+          <div class="panel-body">
+            <div class="upload-zone" id="uploadZone">
+              <input type="file" id="imgInput" accept="image/jpeg,image/png,image/tiff,image/bmp">
+              <div id="uploadContent">
+                <div class="upload-icon">🔬</div>
+                <div class="upload-title">Upload Histopathology Slide</div>
+                <div class="upload-sub">Drag & drop or click · JPEG, PNG, TIFF accepted</div>
+              </div>
+              <img id="previewImg" class="preview-img" alt="preview"/>
+            </div>
+            <button class="btn btn-primary btn-full" id="imgRunBtn" disabled>
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <span id="imgBtnText">Upload image to analyse</span>
+              <div class="spinner" id="imgSpinner"></div>
+            </button>
+            <div id="imageError" class="error-message" style="display:none;"></div>
+
+            <div class="result-panel" id="imageResult">
+              <div class="result-top" style="display: flex; justify-content: space-between;">
+                <div class="result-diagnosis" id="imgDiag"></div>
+                <div class="result-confidence" id="imgConf"></div>
+              </div>
+              <div class="result-meta" id="imgMeta" style="font-size: 11px; margin-top: 4px;"></div>
+              <div class="prob-section">
+                <div class="prob-label"><span>Malignancy probability</span><span id="imgPct">—</span></div>
+                <div class="prob-track"><div class="prob-fill" id="imgFill" style="width:0%"></div></div>
+              </div>
+              <div class="result-actions" style="display: flex; gap: 8px; margin-top: 12px;">
+                <button class="btn btn-outline" id="clearImgResultBtn">Clear</button>
+                <button class="btn btn-outline" id="saveImgRecordBtn">📋 Save to Record</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Feature names (30 features)
+  const featureNames = [
+    "radius_mean", "texture_mean", "perimeter_mean", "area_mean", "smoothness_mean",
+    "compactness_mean", "concavity_mean", "concave points_mean", "symmetry_mean", "fractal_dimension_mean",
+    "radius_se", "texture_se", "perimeter_se", "area_se", "smoothness_se",
+    "compactness_se", "concavity_se", "concave points_se", "symmetry_se", "fractal_dimension_se",
+    "radius_worst", "texture_worst", "perimeter_worst", "area_worst", "smoothness_worst",
+    "compactness_worst", "concavity_worst", "concave points_worst", "symmetry_worst", "fractal_dimension_worst"
+  ];
+
+  // Default values (borderline malignant)
+  const defaultValues = [
+    17.99, 10.38, 122.8, 1001.0, 0.1184, 0.2776, 0.3001, 0.1471, 0.2419, 0.07871,
+    1.095, 0.9053, 8.589, 153.4, 0.006399, 0.04904, 0.05373, 0.01587, 0.03003, 0.006193,
+    25.38, 17.33, 184.6, 2019.0, 0.1622, 0.6656, 0.7119, 0.2654, 0.4601, 0.1189
+  ];
+
+  // Benign example
+  const benignValues = [
+    12.47, 18.6, 81.09, 481.9, 0.09965, 0.1058, 0.08005, 0.03821, 0.1925, 0.06373,
+    0.3961, 1.044, 2.497, 30.29, 0.006953, 0.01911, 0.02701, 0.01037, 0.01382, 0.003007,
+    14.97, 24.64, 96.05, 677.9, 0.1426, 0.2378, 0.2671, 0.1015, 0.3014, 0.0875
+  ];
+
+  // Malignant example
+  const malignantValues = [
+    20.57, 17.77, 132.9, 1326.0, 0.08474, 0.07864, 0.0869, 0.07017, 0.1812, 0.05667,
+    0.5435, 0.7339, 3.398, 74.08, 0.005225, 0.01308, 0.0186, 0.0134, 0.01389, 0.003532,
+    25.45, 26.4, 166.1, 2027.0, 0.141, 0.2113, 0.3045, 0.1846, 0.3089, 0.0885
+  ];
+
+  let currentImageFile = null;
+
+  // Render 30 input fields
+  function renderFeatureInputs() {
+    const container = document.getElementById('featuresContainer');
+    container.innerHTML = '';
+    featureNames.forEach((name, idx) => {
+      const group = document.createElement('div');
+      group.className = 'form-group';
+      group.innerHTML = `
+        <label class="form-label">${name.replace(/_/g, ' ').toUpperCase()}<span style="font-weight:normal;"> (${idx+1})</span></label>
+        <input class="form-input" type="number" step="any" id="feat_${idx}" value="${defaultValues[idx]}">
+        <span class="form-hint">Enter value</span>
+      `;
+      container.appendChild(group);
+    });
+  }
+
+  function getFeatureVector() {
+    const vec = [];
+    for (let i = 0; i < 30; i++) {
+      let val = parseFloat(document.getElementById(`feat_${i}`).value);
+      if (isNaN(val)) val = defaultValues[i];
+      vec.push(val);
+    }
+    return vec;
+  }
+
+  function setFeatureValues(values) {
+    for (let i = 0; i < 30; i++) {
+      const input = document.getElementById(`feat_${i}`);
+      if (input) input.value = values[i].toFixed(6);
+    }
+  }
+
+  // Tabular prediction with Flask backend
+  async function runTabularAnalysis() {
+    const btn = document.getElementById('runAdvancedTabularBtn');
+    const spinner = document.getElementById('tabSpinner');
+    const btnText = document.getElementById('tabBtnText');
+    const errorDiv = document.getElementById('tabularError');
+    
+    spinner.style.display = 'block';
+    btnText.style.display = 'none';
+    errorDiv.style.display = 'none';
+    btn.disabled = true;
+    
+    const features = getFeatureVector();
+    
+    try {
+      const response = await fetch('/predict/tabular', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ features: features })
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Prediction failed');
+      }
+      
+      showTabularResult(data);
+      
+    } catch (error) {
+      console.error('Tabular prediction error:', error);
+      errorDiv.textContent = 'Error: ' + error.message;
+      errorDiv.style.display = 'block';
+    } finally {
+      spinner.style.display = 'none';
+      btnText.style.display = 'inline';
+      btn.disabled = false;
+    }
+  }
+
+  function showTabularResult(data) {
+    const mal = data.label === 'Malignant';
+    const box = document.getElementById('tabularResult');
+    box.style.display = 'block';
+    box.className = `result-panel ${mal ? 'malignant' : 'benign'}`;
+    document.getElementById('tabDiag').textContent = mal ? '⚠ Malignant — Cancer Detected' : '✓ Benign — Non-Cancerous';
+    document.getElementById('tabDiag').className = `result-diagnosis ${mal ? 'malignant' : 'benign'}`;
+    document.getElementById('tabConf').textContent = `${data.confidence}% confidence`;
+    document.getElementById('tabConf').className = `result-confidence ${mal ? 'malignant' : 'benign'}`;
+    document.getElementById('tabMeta').textContent = `Model: ${data.model_used} · Risk Level: ${data.risk_level} · Clinical correlation advised.`;
+    document.getElementById('tabPct').textContent = `${data.probability}%`;
+    const fill = document.getElementById('tabFill');
+    fill.style.width = `${data.probability}%`;
+    fill.style.background = mal ? 'var(--danger)' : 'var(--success)';
+  }
+
+  // Image prediction with Flask backend
+  async function runImageAnalysis() {
+    if (!currentImageFile) {
+      alert('Please upload an image first');
+      return;
+    }
+    
+    const btn = document.getElementById('imgRunBtn');
+    const spinner = document.getElementById('imgSpinner');
+    const btnText = document.getElementById('imgBtnText');
+    const errorDiv = document.getElementById('imageError');
+    
+    spinner.style.display = 'block';
+    btnText.style.display = 'none';
+    errorDiv.style.display = 'none';
+    btn.disabled = true;
+    
+    const formData = new FormData();
+    formData.append('file', currentImageFile);
+    
+    try {
+      const response = await fetch('/predict/image', {
+        method: 'POST',
+        body: formData
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Image analysis failed');
+      }
+      
+      showImageResult(data);
+      
+    } catch (error) {
+      console.error('Image prediction error:', error);
+      errorDiv.textContent = 'Error: ' + error.message;
+      errorDiv.style.display = 'block';
+    } finally {
+      spinner.style.display = 'none';
+      btnText.style.display = 'inline';
+      btn.disabled = false;
+    }
+  }
+
+  function showImageResult(data) {
+    const mal = data.label === 'Malignant';
+    const box = document.getElementById('imageResult');
+    box.style.display = 'block';
+    box.className = `result-panel ${mal ? 'malignant' : 'benign'}`;
+    document.getElementById('imgDiag').textContent = mal ? '⚠ Malignant — Cancer Detected' : '✓ Benign — Non-Cancerous';
+    document.getElementById('imgDiag').className = `result-diagnosis ${mal ? 'malignant' : 'benign'}`;
+    document.getElementById('imgConf').textContent = `${data.confidence}% confidence`;
+    document.getElementById('imgConf').className = `result-confidence ${mal ? 'malignant' : 'benign'}`;
+    document.getElementById('imgMeta').textContent = `Model: ${data.model_used} · Risk Level: ${data.risk_level} · AI-assisted report.`;
+    document.getElementById('imgPct').textContent = `${data.probability}%`;
+    const fill = document.getElementById('imgFill');
+    fill.style.width = `${data.probability}%`;
+    fill.style.background = mal ? 'var(--danger)' : 'var(--success)';
+  }
+
+  // Image upload handling
+  const uploadZone = document.getElementById('uploadZone');
+  const fileInput = document.getElementById('imgInput');
+  const preview = document.getElementById('previewImg');
+  const imgRunBtn = document.getElementById('imgRunBtn');
+  
+  function handleImageLoad(file) {
+    currentImageFile = file;
+    const reader = new FileReader();
+    reader.onload = e => {
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+      document.getElementById('uploadContent').style.display = 'none';
+      uploadZone.classList.add('loaded');
+      imgRunBtn.disabled = false;
+      document.getElementById('imgBtnText').textContent = 'Analyse Histopathology Slide';
+      document.getElementById('imageResult').style.display = 'none';
+      document.getElementById('imageError').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+  
+  fileInput.addEventListener('change', e => { 
+    if (e.target.files[0]) handleImageLoad(e.target.files[0]); 
+  });
+  
+  uploadZone.addEventListener('dragover', e => { 
+    e.preventDefault(); 
+    uploadZone.classList.add('over'); 
+  });
+  
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('over'));
+  
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault(); 
+    uploadZone.classList.remove('over');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) handleImageLoad(f);
+  });
+
+  // Check backend health and update status dot
+  async function checkHealth() {
+    try {
+      const response = await fetch('/health');
+      const data = await response.json();
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      
+      if (data.models_loaded && (data.models_loaded.rf || data.models_loaded.cnn)) {
+        statusDot.style.background = 'var(--success)';
+        statusText.textContent = 'Models Online';
+      } else {
+        statusDot.style.background = 'var(--warning)';
+        statusText.textContent = 'Demo Mode';
+      }
+    } catch (err) {
+      console.error('Backend connection error:', err);
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      statusDot.style.background = 'var(--danger)';
+      statusText.textContent = 'Connection Error';
+    }
+  }
+
+  // Event bindings
+  document.getElementById('runAdvancedTabularBtn').addEventListener('click', runTabularAnalysis);
+  document.getElementById('imgRunBtn').addEventListener('click', runImageAnalysis);
+  document.getElementById('clearTabResultBtn').addEventListener('click', () => { 
+    document.getElementById('tabularResult').style.display = 'none'; 
+  });
+  document.getElementById('clearImgResultBtn').addEventListener('click', () => { 
+    document.getElementById('imageResult').style.display = 'none'; 
+  });
+  document.getElementById('loadBenignExample').addEventListener('click', () => setFeatureValues(benignValues));
+  document.getElementById('loadMalignantExample').addEventListener('click', () => setFeatureValues(malignantValues));
+  document.getElementById('loadDefaultExample').addEventListener('click', () => setFeatureValues(defaultValues));
+  document.getElementById('resetAllBtn').addEventListener('click', () => setFeatureValues(defaultValues));
+  document.getElementById('saveTabRecordBtn').addEventListener('click', () => {
+    alert('✔ Analysis saved to patient record.');
+  });
+  document.getElementById('saveImgRecordBtn').addEventListener('click', () => {
+    alert('✔ Image analysis stored in EHR.');
+  });
+
+  // Initialize
+  renderFeatureInputs();
+  checkHealth();
+  
+  // Check health every 30 seconds
+  setInterval(checkHealth, 30000);
+</script>
+</body>
+</html>

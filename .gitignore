@@ -1,0 +1,74 @@
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Uploads folder
+uploads/
+static/uploads/
+
+# Large dataset files (exclude everything, then allow specific models)
+*.h5
+!cancer_detection_cnn_balanced.h5
+!best_idc_model_balanced.h5
+
+*.pkl
+!rf_cancer_model.pkl
+!scaler.pkl
+
+# Dataset folders (too large for GitHub)
+archive/
+datasets/
+IDC_regular_ps50_idx5/
+
+# Generated files
+*.png
+*.jpg
+*.jpeg
+*.json
+!requirements.json
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+*.csv
+
+# Environment variables
+.env
+.env.local
+
+# Jupyter notebooks (optional)
+*.ipynb
+
+# Test files
+test_*.py
+check_*.py
+
+# Training scripts (optional - keep if you want, but not needed for deployment)
+# train_*.py  # Uncomment if you don't want to include training scripts
+
+# Documentation images (if any)
+docs/
+screenshots/
+
+# Coverage reports
+htmlcov/
+.coverage
+.coverage.*
