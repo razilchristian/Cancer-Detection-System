@@ -284,8 +284,6 @@ def predict_image_endpoint():
         prob = float(prob)
         
         # Use adjustable threshold to control false positives
-        # Higher threshold = fewer false positives, but may miss more cancers
-        # Lower threshold = catches more cancers, but more false alarms
         THRESHOLD = PREDICTION_THRESHOLD
         
         is_cancer = bool(prob > THRESHOLD)
@@ -577,7 +575,12 @@ if __name__ == '__main__':
     print("   GET  /api/model/metrics - Model metrics")
     print("   GET  /health          - Health check")
     
-    print("\n✨ Server starting on http://localhost:5000")
+    # FIX: Use Render's PORT environment variable for deployment
+    port = int(os.environ.get('PORT', 5000))
+    debug_mode = os.environ.get('FLASK_ENV') != 'production'
+    
+    print(f"\n✨ Server starting on port {port}")
+    print(f"   Debug mode: {debug_mode}")
     print("=" * 60)
     
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(debug=debug_mode, host='0.0.0.0', port=port)
