@@ -35,6 +35,10 @@ MODEL_PATH_CNN = 'cancer_detection_cnn_balanced.h5'
 MODEL_PATH_CNN_BALANCED = 'cancer_detection_cnn_balanced.h5'  # Balanced model
 MODEL_PATH_CNN_OLD = 'cancer_detection_cnn.h5'   # Old model (fallback)
 
+# Prediction threshold - adjust this to control false positives
+# Higher = fewer false positives, but may miss more cancers
+PREDICTION_THRESHOLD = 0.65  # Default 0.5, increase to 0.6-0.7 for stricter predictions
+
 # ── Global Models Dictionary ───────────────────────────────────
 models = {
     'cnn': None,
@@ -176,12 +180,12 @@ def predict_cnn(img_batch):
     try:
         if models['cnn'] is not None:
             prob = float(models['cnn'].predict(img_batch, verbose=0)[0][0])
-            return prob, 0.5  # Always use 0.5 threshold for balanced model
+            return prob
         else:
-            return predict_image_demo(img_batch), 0.5
+            return predict_image_demo(img_batch)
     except Exception as e:
         print(f"CNN prediction error: {e}")
-        return predict_image_demo(img_batch), 0.5
+        return predict_image_demo(img_batch)
 
 def predict_image_demo(img_batch):
     """Fallback demo prediction using image statistics"""
@@ -260,7 +264,7 @@ def model_reports():
 
 @app.route('/predict/image', methods=['POST'])
 def predict_image_endpoint():
-    """Predict cancer from uploaded image"""
+    """Predict cancer from uploaded image with adjustable threshold"""
     try:
         if 'file' not in request.files:
             return jsonify({'error': 'No file uploaded'}), 400
@@ -275,22 +279,33 @@ def predict_image_endpoint():
             return jsonify({'error': 'Empty file'}), 400
         
         img_batch = preprocess_image(img_bytes)
-        prob, threshold = predict_cnn(img_batch)
+        prob = predict_cnn(img_batch)
         
         prob = float(prob)
         
-        # Determine if cancer based on probability > 0.5
-        is_cancer = bool(prob > 0.5)
+        # Use adjustable threshold to control false positives
+        # Higher threshold = fewer false positives, but may miss more cancers
+        # Lower threshold = catches more cancers, but more false alarms
+        THRESHOLD = PREDICTION_THRESHOLD
         
-        # Calculate confidence (percentage)
-        confidence = float(prob if is_cancer else 1 - prob) * 100
+        is_cancer = bool(prob > THRESHOLD)
+        
+        # Calculate confidence based on distance from threshold
+        if is_cancer:
+            # Confidence for cancer: how far above threshold
+            confidence = ((prob - THRESHOLD) / (1 - THRESHOLD)) * 100
+            confidence = min(99, max(50, confidence))
+        else:
+            # Confidence for benign: how far below threshold
+            confidence = ((THRESHOLD - prob) / THRESHOLD) * 100
+            confidence = min(99, max(50, confidence))
         
         label = "Malignant" if is_cancer else "Benign"
         
-        # Calculate malignancy probability (always show probability of cancer)
+        # Raw malignancy probability (original model output)
         malignancy_prob = prob * 100
         
-        # FIXED: Risk level based on probability (not inverted)
+        # Risk level based on raw probability
         if prob > 0.7:
             risk_level = "High"
         elif prob > 0.4:
@@ -306,7 +321,7 @@ def predict_image_endpoint():
             'is_cancer': is_cancer,
             'risk_level': risk_level,
             'model_used': f'CNN ({models["model_type"]})',
-            'threshold_used': round(threshold, 2)
+            'threshold_used': round(THRESHOLD, 2)
         }
         
         return jsonify(response)
@@ -544,6 +559,9 @@ if __name__ == '__main__':
     print("=" * 60)
     
     initialize_models()
+    
+    print(f"\n🎯 Prediction Threshold: {PREDICTION_THRESHOLD}")
+    print(f"   (Higher = fewer false positives, but may miss more cancers)")
     
     print("\n🌐 Available Pages:")
     print("   http://localhost:5000/           - Dashboard")
