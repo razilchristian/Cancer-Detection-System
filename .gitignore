@@ -14,26 +14,34 @@ __pycache__/
 uploads/
 static/uploads/
 
-# Large dataset files (exclude everything, then allow specific models)
+# Large dataset files (exclude raw data, but KEEP trained models!)
 *.h5
-!cancer_detection_cnn_balanced.h5
-!best_idc_model_balanced.h5
+!cancer_detection_cnn_balanced.h5   # ← KEEP THIS!
+!best_idc_model_balanced.h5         # ← KEEP THIS!
+!*.h5
 
 *.pkl
-!rf_cancer_model.pkl
-!scaler.pkl
+!rf_cancer_model.pkl                 # ← KEEP THIS!
+!scaler.pkl                          # ← KEEP THIS!
+!*.pkl
 
-# Dataset folders (too large for GitHub)
+# Dataset folders (raw images - too large)
 archive/
 datasets/
 IDC_regular_ps50_idx5/
+camelyonpatch_level_2_split_train_x.h5
 
-# Generated files
+# Generated images (optional - keep if you want)
 *.png
+!training_history_balanced.png
+!confusion_matrix_improved.png
 *.jpg
 *.jpeg
+
+# JSON files (keep requirements, exclude test results)
 *.json
 !requirements.json
+!package.json
 
 # IDE files
 .vscode/
@@ -54,19 +62,12 @@ desktop.ini
 .env
 .env.local
 
-# Jupyter notebooks (optional)
-*.ipynb
-
 # Test files
 test_*.py
 check_*.py
 
-# Training scripts (optional - keep if you want, but not needed for deployment)
-# train_*.py  # Uncomment if you don't want to include training scripts
-
-# Documentation images (if any)
-docs/
-screenshots/
+# Training scripts (optional - can keep for reference)
+train_*.py
 
 # Coverage reports
 htmlcov/
